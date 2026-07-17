@@ -1,0 +1,256 @@
+Continue from the imported PlaySyncer baseline:
+
+Package:
+playsyncer-ps03d1-closed.zip
+
+SHA-256:
+b6dcebcda000181a3cbf4aa9b9616be1ebf0f83caa2a45f1be9dfa6533b239a5
+
+PS-03D1 — Account Domain Core is approved and closed.
+
+Start only:
+
+PS-03D2-1 — Account API Contract Audit and Decision Gate
+
+قبل از پاسخ دادن عجله نکن. اول مسئله، سورس، فایل‌ها، وابستگی‌ها، ریسک‌ها و اثرات جانبی را عمیق تحلیل کن. اگر شواهد کافی از سورس، لاگ، diff یا تست نداری، ادعای قطعی نکن. خروجی سطحی، حدسی، تبلیغاتی یا سریع نده. هر پیشنهاد کدنویسی باید کوچک، قابل تست، قابل rollback و سازگار با استانداردهای فعلی پروژه باشد. اگر چیزی خارج از scope است فقط گزارش بده و بدون تأیید من patch یا refactor پیشنهاد نکن. قبل از ارائه راه‌حل، تفاوت Fact، Assumption، Risk و Recommendation را مشخص کن.
+
+This stage is inspection and design only.
+
+Do not:
+
+- activate Account routes
+- modify runtime source code
+- modify OpenAPI
+- regenerate API clients
+- connect the frontend
+- modify schema or migrations
+- run drizzle-kit push
+- write Account data to the database
+- create or configure a real encryption secret
+- implement Authentication, RBAC or Audit Logging
+- implement Secret Reveal
+- implement Customer Assignment
+- add dependencies
+- commit changes
+
+If Git history differs because this is a fresh ZIP import, do not treat that alone as a blocker. Use the imported source content as the accepted baseline.
+
+Inspect at minimum:
+
+- docs/CURRENT_PHASE.md
+- docs/DECISION_LOG.md
+- docs/PRODUCT_RULES.md
+- artifacts/api-server/src/services/account/index.ts
+- artifacts/api-server/src/services/account/index.test.ts
+- artifacts/api-server/src/routes/accounts.ts
+- artifacts/api-server/src/routes/accounts.disabled.test.ts
+- artifacts/api-server/src/routes/games.ts
+- artifacts/api-server/src/lib/dto.ts
+- artifacts/api-server/src/middlewares/error-handler.ts
+- lib/api-spec/openapi.yaml
+- generated API-client workflow and package scripts
+- current frontend Account pages, components, hooks and types
+- Account, Capacity and Backup Code schema only as needed for contract design
+
+Create:
+
+docs/PS-03D2-1-account-api-design.md
+
+The document must contain:
+
+1. Current-state audit
+
+Explain simply:
+
+- what Account backend functionality already exists
+- what Account routes currently do
+- what frontend Account UI currently expects
+- what safe DTO support already exists
+- what is still missing
+
+2. Proposed Account endpoint map
+
+Separate endpoints into:
+
+A. Read-only endpoints that can be implemented first
+
+At minimum evaluate:
+
+- list Accounts for one Game
+- retrieve one Account detail
+- retrieve Account Capacity information
+
+B. Mutation endpoints for later controlled activation
+
+At minimum evaluate:
+
+- create Account
+- update Account
+- set or clear Account status override
+- hard-delete Account
+- Capacity finish/unfinish operations
+
+C. Security-blocked endpoints
+
+At minimum:
+
+- Secret Reveal
+- Backup Code Reveal
+- any endpoint requiring actor-based Audit Logging
+
+For every endpoint show:
+
+- HTTP method
+- proposed path
+- purpose
+- request body
+- safe response body
+- expected errors
+- required permission
+- intended implementation stage
+- whether it is currently blocked
+
+3. Safe DTO design
+
+Define proposed DTOs for:
+
+- Account list item
+- Account detail
+- Capacity item
+- create Account request
+- update Account request
+- duplicate warning response
+- standard API error response
+
+Generic DTOs must never expose:
+
+- plaintext credentials
+- ciphertext
+- lookup hashes
+- Backup Codes
+- encryption keys
+
+Clearly show how derived Account status is returned without persisting a new status column.
+
+4. Duplicate confirmation HTTP contract
+
+This is the main unresolved PS-03D1 follow-up.
+
+Present no more than three practical options.
+
+For each option explain:
+
+- request and response shape
+- user flow
+- security risk
+- implementation complexity
+
+Recommend one option that is:
+
+- explicit
+- stateless where practical
+- compatible with the existing internal confirmed flag
+- simple enough for the current product stage
+- safe against accidental confirmation
+
+Do not silently finalize the decision.
+
+5. HTTP status and error mapping
+
+Propose mappings for at minimum:
+
+- invalid input
+- Game not found
+- Account not found
+- inactive Game
+- duplicate warning
+- identifier conflict
+- missing or invalid encryption configuration
+- unauthorized
+- forbidden
+- Account deletion blocked by history
+- unexpected database error
+
+Use stable machine-readable error codes and safe Persian user messages.
+
+6. Read-only-first implementation boundary
+
+Define the smallest first implementation slice after this design is approved.
+
+Recommend whether the first implementation should contain only:
+
+- Account list
+- Account detail
+- Capacity display
+
+Explain what must remain disabled.
+
+7. Authentication, RBAC and Audit boundary
+
+Do not implement security in this stage.
+
+Propose a simple permission map for later review, covering:
+
+- view Account metadata
+- create Account
+- edit Account
+- disable Account
+- delete Account
+- finish/unfinish Capacity
+- reveal secrets
+- reveal Backup Codes
+
+Identify which endpoints may not be activated before Auth/RBAC/Audit exists.
+
+8. OpenAPI and generated-client plan
+
+Explain:
+
+- which schemas and paths would be added after approval
+- how generated clients will be updated
+- how contract drift will be prevented
+- which tests must be added
+
+Do not modify OpenAPI in this stage.
+
+9. Decision gate
+
+Separate every remaining item into:
+
+- Blocker before read-only API implementation
+- Must decide before mutation API implementation
+- Must fix before route activation
+- Deferred hardening
+- Accepted behavior
+
+Keep the decision list short and avoid reopening already approved PS-03 decisions.
+
+10. Recommended execution plan
+
+Propose a small number of implementation sub-stages for PS-03D2 and PS-03D3.
+
+Avoid unnecessary fragmentation.
+
+Update docs/CURRENT_PHASE.md only to show:
+
+PS-03D2-1 — DESIGN COMPLETE, AWAITING COMMAND CENTER REVIEW
+
+Do not update DECISION_LOG with unapproved proposals.
+
+Return:
+
+- exact files inspected
+- exact files changed
+- concise current-state summary
+- recommended endpoint map
+- required Command Center decisions
+- recommended next implementation slice
+- git diff summary
+- git status
+
+Final status must be exactly one of:
+
+- PS-03D2-1 — DESIGN COMPLETE, AWAITING COMMAND CENTER REVIEW
+- PS-03D2-1 — INCOMPLETE
+- PS-03D2-1 — BASELINE OR SOURCE BLOCKER
+- PS-03D2-1 — SCOPE VIOLATION

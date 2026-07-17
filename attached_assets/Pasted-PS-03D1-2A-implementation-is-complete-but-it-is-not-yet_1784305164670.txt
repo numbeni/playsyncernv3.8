@@ -1,0 +1,70 @@
+PS-03D1-2A implementation is complete, but it is not yet approved.
+
+Perform evidence collection only.
+
+قبل از پاسخ دادن عجله نکن. اول مسئله، سورس، فایل‌ها، وابستگی‌ها، ریسک‌ها و اثرات جانبی را عمیق تحلیل کن. اگر شواهد کافی از سورس، لاگ، diff یا تست نداری، ادعای قطعی نکن. خروجی سطحی، حدسی، تبلیغاتی یا سریع نده. هر پیشنهاد کدنویسی باید کوچک، قابل تست، قابل rollback و سازگار با WordPress/WooCommerce/PHP standards باشد. اگر چیزی خارج از scope است فقط گزارش بده و بدون تأیید من patch یا refactor پیشنهاد نکن. قبل از ارائه راه‌حل، تفاوت Fact، Assumption، Risk و Recommendation را مشخص کن.
+
+Do not modify any file.
+Do not fix any issue.
+Do not commit.
+Do not touch the live database.
+Do not start PS-03D1-2B.
+
+Return and create the following review evidence:
+
+1. Exact current commit and `git status --short`.
+
+2. Exact created, modified and deleted files for PS-03D1-2A.
+
+3. Create a complete diff file:
+
+reports/ps03d1_2a_complete.diff
+
+4. Provide the complete contents of:
+
+- artifacts/api-server/src/services/account/index.ts
+- artifacts/api-server/src/services/account/index.test.ts
+
+5. Report all files changed only to add `.ts` ESM import extensions.
+
+Confirm whether those changes affect runtime behavior or only module loading for tests.
+
+6. Show every current usage of:
+
+buildDisplayNumber
+
+Confirm that removing the leading `#` did not break Games, frontend fixtures, API DTOs or existing tests.
+
+7. List the names of all 15 Account Domain Service tests.
+
+For the concurrency test, explain simply whether it uses:
+
+- a real disposable PostgreSQL database
+- real parallel transactions
+- or mocked/fake calls
+
+8. Confirm with evidence that duplicate warnings perform no database write before confirmation.
+
+9. Confirm with evidence that a failed Backup Code insert rolls back:
+
+- Account
+- Capacities
+- per-game sequence increase
+
+Also state whether the global ACC sequence may still skip a number after rollback.
+
+10. Confirm the tests never connect to the live workspace database.
+
+11. Report actual test counts and exit codes again for:
+
+- pnpm run typecheck
+- pnpm --filter @workspace/api-server run test
+- pnpm --filter @workspace/db run test
+- pnpm --filter @workspace/db run test:migrations
+- PORT=24351 BASE_PATH=/ pnpm --filter @workspace/playsyncer run build
+
+12. Return a short risk list without making corrections.
+
+Final status:
+
+PS-03D1-2A — EVIDENCE COLLECTED, AWAITING COMMAND CENTER REVIEW

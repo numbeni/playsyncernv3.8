@@ -1,0 +1,87 @@
+Continue from the approved PlaySyncer baseline:
+
+Baseline commit:
+a78514e
+
+PS-03C2B — APPROVED AND CLOSED
+
+Start only:
+
+PS-03D1-1 — Account Domain Core Design and Preflight
+
+قبل از پاسخ دادن عجله نکن. اول مسئله، سورس، فایل‌ها، وابستگی‌ها، ریسک‌ها و اثرات جانبی را عمیق تحلیل کن. اگر شواهد کافی از سورس، لاگ، diff یا تست نداری، ادعای قطعی نکن. خروجی سطحی، حدسی، تبلیغاتی یا سریع نده. هر پیشنهاد کدنویسی باید کوچک، قابل تست، قابل rollback و سازگار با WordPress/WooCommerce/PHP standards باشد. اگر چیزی خارج از scope است فقط گزارش بده و بدون تأیید من patch یا refactor پیشنهاد نکن. قبل از ارائه راه‌حل، تفاوت Fact، Assumption، Risk و Recommendation را مشخص کن.
+
+This stage is inspection and design only.
+
+Do not:
+
+- modify source code
+- modify schema or migrations
+- run database migrations
+- use drizzle-kit push
+- activate Account routes
+- connect Account frontend
+- add dependencies
+- implement PS-03D1
+
+Inspect the current source and determine the exact design for the Account Domain Core.
+
+Review at minimum:
+
+- Account, Backup Code and Capacity schemas
+- database sequences and identifier trigger
+- existing Account helpers and disabled routes
+- encryption and lookup-hash utilities
+- transaction patterns
+- Game lookup and account sequence generation
+- current DTOs and tests
+- final Backup Code storage-only contract
+- approved Account status and Capacity rules
+
+Design the exact Account creation workflow covering:
+
+1. Input contract and validation
+2. Normalization rules
+3. Fields that are encrypted
+4. Fields that receive keyed lookup hashes
+5. Global account code generation
+6. Per-game account number generation
+7. Automatic Capacity creation for each platform type
+8. Backup Code encryption and storage
+9. Transaction boundary and rollback behavior
+10. Duplicate warning behavior
+11. Domain errors
+12. Concurrency protection
+13. Safe returned DTO without secrets
+14. Required unit, database, transaction and concurrency tests
+
+Do not silently decide unresolved product or architecture questions.
+
+For every unresolved decision, provide:
+
+- Fact
+- Options
+- Risks
+- Recommendation
+- Decision Required
+
+Explicitly include the unresolved Shared Z3 instanceNo decision:
+
+- current implementation: instanceNo = 0
+- no change is authorized without Command Center approval
+
+Return:
+
+- inspected files
+- existing reusable components
+- missing components
+- proposed service structure
+- complete creation flow
+- transaction design
+- test plan
+- unresolved decisions
+- risks and blockers
+
+Final status must be:
+
+PS-03D1-1 — DESIGN COMPLETE, AWAITING COMMAND CENTER APPROVAL

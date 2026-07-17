@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "Lhy2qbBDus7tKRA0cXTaQ"
+uri = "file://screenshots/ps03d4-game-detail.jpg"
+type = "image"
+title = "PS-03D4-1 Game Detail Page with Account List"
