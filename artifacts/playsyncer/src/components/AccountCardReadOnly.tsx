@@ -21,7 +21,9 @@ import {
 import type { Platform } from "@/domain/games/types";
 import { platformLabel } from "@/domain/games/platform";
 import { AccountStatusBadge } from "./AccountStatusBadge";
+import { CapacityKindBadge } from "./CapacityKindBadge";
 import { formatApiError } from "@/lib/apiErrors";
+import { getCapacityFinishedLabel } from "@/domain/accounts/capacityKind";
 
 interface Props {
   account: AccountListItem;
@@ -73,83 +75,69 @@ export function AccountCardReadOnly({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
-      {/* ── Accordion header ───────────────────────────────────── */}
-      <div
-        role="button"
-        tabIndex={0}
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            setOpen((v) => !v);
-          }
-        }}
-        className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4 text-right hover:bg-accent/40 cursor-pointer select-none"
-      >
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-          <div className="grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-xl gradient-primary text-primary-foreground font-bold text-sm shadow-glow">
-            {account.displayNumber.slice(-3)}
+      {/* Card row: avatar, account info, action buttons */}
+      <div className="flex items-center gap-3 p-4 text-right">
+        <div className="grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-xl gradient-primary text-primary-foreground font-bold text-sm shadow-glow">
+          {account.displayNumber.slice(-3)}
+        </div>
+
+        <div className="min-w-0 flex-1 overflow-hidden">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <button
+              type="button"
+              onClick={copyNumber}
+              title="کلیک برای کپی شماره اکانت"
+              dir="ltr"
+              className={cn(
+                "font-mono text-sm font-semibold leading-none whitespace-nowrap transition-colors cursor-copy",
+                copiedNumber ? "text-success" : "hover:text-primary",
+              )}
+            >
+              {account.displayNumber}
+            </button>
+            {copiedNumber && (
+              <Check className="h-3 w-3 shrink-0 text-success" />
+            )}
+            <AccountStatusBadge status={account.status} />
           </div>
 
-          <div className="min-w-0 flex-1 overflow-hidden">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <button
-                type="button"
-                onClick={copyNumber}
-                title="کلیک برای کپی شماره اکانت"
-                dir="ltr"
-                className={cn(
-                  "font-mono text-sm font-semibold leading-none whitespace-nowrap transition-colors cursor-copy",
-                  copiedNumber ? "text-success" : "hover:text-primary",
-                )}
-              >
-                {account.displayNumber}
-              </button>
-              {copiedNumber && (
-                <Check className="h-3 w-3 shrink-0 text-success" />
+          <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+            <button
+              type="button"
+              onClick={copyCode}
+              title="کلیک برای کپی Account ID"
+              dir="ltr"
+              className={cn(
+                "font-mono text-[10px] leading-none whitespace-nowrap transition-colors cursor-copy",
+                copiedCode
+                  ? "text-success"
+                  : "text-muted-foreground/70 hover:text-primary",
               )}
-              <AccountStatusBadge status={account.status} />
-            </div>
-
-            <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-              <button
-                type="button"
-                onClick={copyCode}
-                title="کلیک برای کپی Account ID"
-                dir="ltr"
-                className={cn(
-                  "font-mono text-[10px] leading-none whitespace-nowrap transition-colors cursor-copy",
-                  copiedCode
-                    ? "text-success"
-                    : "text-muted-foreground/70 hover:text-primary",
-                )}
-              >
-                {account.accountCode}
-              </button>
-              {copiedCode && (
-                <Check className="h-3 w-3 shrink-0 text-success" />
-              )}
-              <span className="text-border text-xs">·</span>
-              <span className="text-xs text-muted-foreground truncate">
-                {gameTitle}
-              </span>
-              <span className="hidden sm:inline text-border text-xs">·</span>
-              <span className="hidden sm:inline shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                {platformLabel(platform)}
-              </span>
-              {account.onlineId && (
-                <>
-                  <span className="text-border text-xs">·</span>
-                  <span
-                    className="text-xs text-muted-foreground"
-                    dir="ltr"
-                  >
-                    {account.onlineId}
-                  </span>
-                </>
-              )}
-            </div>
+            >
+              {account.accountCode}
+            </button>
+            {copiedCode && (
+              <Check className="h-3 w-3 shrink-0 text-success" />
+            )}
+            <span className="text-border text-xs">·</span>
+            <span className="text-xs text-muted-foreground truncate">
+              {gameTitle}
+            </span>
+            <span className="hidden sm:inline text-border text-xs">·</span>
+            <span className="hidden sm:inline shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+              {platformLabel(platform)}
+            </span>
+            {account.onlineId && (
+              <>
+                <span className="text-border text-xs">·</span>
+                <span
+                  className="text-xs text-muted-foreground"
+                  dir="ltr"
+                >
+                  {account.onlineId}
+                </span>
+              </>
+            )}
           </div>
         </div>
 
@@ -157,10 +145,7 @@ export function AccountCardReadOnly({
           {onViewDetails && (
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onViewDetails(account.id);
-              }}
+              onClick={() => onViewDetails(account.id)}
               title="مشاهده جزئیات اکانت"
               className="grid h-7 w-7 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
               aria-label="مشاهده جزئیات اکانت"
@@ -169,16 +154,24 @@ export function AccountCardReadOnly({
             </button>
           )}
 
-          <ChevronDown
-            className={cn(
-              "h-4 w-4 text-muted-foreground transition-transform duration-300 ease-in-out",
-              open && "rotate-180",
-            )}
-          />
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-label={open ? "بستن ظرفیت‌ها" : "نمایش ظرفیت‌ها"}
+            className="grid h-7 w-7 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+          >
+            <ChevronDown
+              className={cn(
+                "h-4 w-4 transition-transform duration-300 ease-in-out",
+                open && "rotate-180",
+              )}
+            />
+          </button>
         </div>
       </div>
 
-      {/* ── Expanded capacities — read-only ─────────────────────── */}
+      {/* Expanded capacities — read-only */}
       <div
         className="grid transition-[grid-template-rows] duration-300 ease-in-out"
         style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
@@ -243,17 +236,21 @@ function CapacityBlock({ capacity }: { capacity: AccountCapacity }) {
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <CapacityKindBadge kind={capacity.capacityKind} />
+          <span className="text-[10px] text-muted-foreground">
+            #{capacity.instanceNo}
+          </span>
           <span className="truncate text-sm font-semibold">
             {capacity.displayLabel}
           </span>
         </div>
-        {capacity.isFinished ? (
-          <span className="text-[10px] font-medium text-destructive">
-            تمام‌شده
-          </span>
-        ) : (
-          <span className="text-[10px] font-medium text-success">آزاد</span>
-        )}
+        <span
+          className={cn(
+            "text-[10px] font-medium",
+            capacity.isFinished ? "text-destructive" : "text-muted-foreground",
+          )}
+        >
+          {getCapacityFinishedLabel(capacity.isFinished)}
+        </span>
       </div>
       {capacity.finishedAt && (
         <div className="mt-1 text-[10px] text-muted-foreground" dir="ltr">
@@ -261,21 +258,5 @@ function CapacityBlock({ capacity }: { capacity: AccountCapacity }) {
         </div>
       )}
     </div>
-  );
-}
-
-function CapacityKindBadge({ kind }: { kind: string }) {
-  const isPs5 = kind.includes("PS5");
-  return (
-    <span
-      className={cn(
-        "shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold",
-        isPs5
-          ? "bg-primary/15 text-primary"
-          : "bg-accent text-accent-foreground",
-      )}
-    >
-      {isPs5 ? "PS5" : "PS4"}
-    </span>
   );
 }

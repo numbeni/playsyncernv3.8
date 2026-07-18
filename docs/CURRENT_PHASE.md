@@ -22,7 +22,7 @@ PS-03D4-1 — Read-only Account Frontend Integration
 
 ## Current Status
 
-PS-03D4-1 — READY_FOR_REVIEW
+PS-03D4-1 — IMPLEMENTATION COMPLETE, AWAITING SOURCE REVIEW
 
 ## Input Baseline
 
@@ -45,6 +45,12 @@ Connect the Game Detail page to the read-only Account API, render the Account li
 - Preserved backend ordering and do not re-derive status in the frontend.
 - Create/edit/delete/secret/capacity-mutation controls are not shown or enabled.
 - `formatApiError` now supports account and capacity resources.
+- Live Account count (`accounts.length`) replaces the stale `game.accountCount` once the list has loaded.
+- Account detail modal closes automatically when the route game changes.
+- Account cards use independent, keyboard-accessible action buttons with no nested-button structure.
+- Capacity kinds are mapped explicitly (`Z2_PS5 → PS5`, `Z2_PS4 → PS4`, `Z3_SHARED_PS5_PS4 → مشترک PS5/PS4`) without substring inference.
+- Unfinished Capacities are displayed as "تکمیل‌نشده" and never as "آزاد".
+- Desktop and mobile responsive behavior verified.
 
 ## Restrictions
 
@@ -58,4 +64,4 @@ Connect the Game Detail page to the read-only Account API, render the Account li
 
 ## Next Gate
 
-PS-03D4-1 — Command Center review and authorization to commit.
+PS-03D4-2 — Final Verification, Corrections, and Closure.

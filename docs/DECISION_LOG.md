@@ -1013,3 +1013,20 @@ PS-03D4-1 connects the Game Detail page to the read-only Account API without ena
 ### Next authorized stage
 
 Command Center review and closure of PS-03D4-1.
+
+## 2026-07-18 — PS-03D4-1 Completion
+
+### Final decisions
+
+- Backend Account status remains authoritative; the frontend never derives status from Capacities or Assignments.
+- Unfinished Capacity is displayed as "تکمیل‌نشده"; it is never shown as "آزاد".
+- Shared Capacity (`Z3_SHARED_PS5_PS4`) is displayed as "مشترک PS5/PS4" using explicit equality mapping, not substring inference.
+- No Assignment state, customer state, sold state, or availability is inferred by the frontend.
+- Account details remain free of Secret, Backup Code, credential, and Customer data.
+- Capacities remain read-only; finish, unfinish, assign, and customer controls are not activated.
+- Mock Account data is not the active runtime source; the Account list comes from the live API.
+- Frontend test infrastructure remains a mandatory prerequisite before any read-write Account or Capacity mutation UI is activated.
+- The active Game Detail page uses `accounts.length` as the live count after the list has loaded; the stale `game.accountCount` is only shown as a preliminary placeholder during loading.
+- The Account detail modal closes automatically when the route `gameId` changes so that an Account from the previous Game cannot remain visible.
+- Account card action buttons are independent interactive controls; the accordion toggle is a real button, and inner copy/view buttons do not toggle the accordion.
+

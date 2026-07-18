@@ -27,6 +27,10 @@ export default function GameDetailPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [detailAccountId, setDetailAccountId] = useState<string | null>(null);
 
+  useEffect(() => {
+    setDetailAccountId(null);
+  }, [gameId]);
+
   const {
     data: accountsData,
     isLoading: accountsLoading,
@@ -159,7 +163,9 @@ export default function GameDetailPage() {
               <div className="rounded-xl border border-border bg-muted/40 p-3">
                 <div className="text-[11px] text-muted-foreground">تعداد اکانت‌ها</div>
                 <div className="mt-1 text-xl font-bold tabular-nums">
-                  {game.accountCount.toLocaleString("fa-IR")}
+                  {accountsLoading
+                    ? game.accountCount.toLocaleString("fa-IR")
+                    : accounts.length.toLocaleString("fa-IR")}
                 </div>
               </div>
             </div>

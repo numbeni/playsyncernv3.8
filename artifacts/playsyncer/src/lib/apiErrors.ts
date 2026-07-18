@@ -36,7 +36,7 @@ export function formatApiError(error: unknown, context?: ApiErrorContext): strin
         return "سرور در دسترس نیست یا مسیر API اشتباه است. لطفاً دوباره تلاش کنید.";
       }
       if (resource === "account") return "اکانت مورد نظر یافت نشد.";
-      if (resource === "capacity") return "ظرفیت مورد نظر یافت نشد.";
+      if (resource === "capacity") return "اکانت مورد نظر یافت نشد یا اطلاعات ظرفیت قابل دریافت نیست.";
       return "بازی مورد نظر یافت نشد.";
     }
 

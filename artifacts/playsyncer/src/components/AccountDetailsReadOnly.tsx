@@ -22,7 +22,9 @@ import {
   getGetAccountCapacitiesQueryKey,
 } from "@workspace/api-client-react";
 import { AccountStatusBadge } from "./AccountStatusBadge";
+import { CapacityKindBadge } from "./CapacityKindBadge";
 import { formatApiError } from "@/lib/apiErrors";
+import { getCapacityFinishedLabel } from "@/domain/accounts/capacityKind";
 
 interface Props {
   open: boolean;
@@ -222,19 +224,32 @@ export function AccountDetailsReadOnly({
                           {capacitiesData?.capacities.map((c) => (
                             <li
                               key={c.id}
-                              className="flex items-center justify-between gap-2 text-xs"
+                              className="space-y-0.5"
                             >
-                              <span className="truncate">{c.displayLabel}</span>
-                              <span
-                                className={cn(
-                                  "text-[10px] font-medium",
-                                  c.isFinished
-                                    ? "text-destructive"
-                                    : "text-success",
-                                )}
-                              >
-                                {c.isFinished ? "تمام‌شده" : "آزاد"}
-                              </span>
+                              <div className="flex items-center justify-between gap-2 text-xs">
+                                <span className="flex items-center gap-1.5 min-w-0">
+                                  <CapacityKindBadge kind={c.capacityKind} />
+                                  <span className="text-[10px] text-muted-foreground">
+                                    #{c.instanceNo}
+                                  </span>
+                                  <span className="truncate">{c.displayLabel}</span>
+                                </span>
+                                <span
+                                  className={cn(
+                                    "text-[10px] font-medium",
+                                    c.isFinished
+                                      ? "text-destructive"
+                                      : "text-muted-foreground",
+                                  )}
+                                >
+                                  {getCapacityFinishedLabel(c.isFinished)}
+                                </span>
+                              </div>
+                              {c.finishedAt && (
+                                <div className="text-[10px] text-muted-foreground" dir="ltr">
+                                  {new Date(c.finishedAt).toLocaleString("fa-IR")}
+                                </div>
+                              )}
                             </li>
                           ))}
                         </ul>
