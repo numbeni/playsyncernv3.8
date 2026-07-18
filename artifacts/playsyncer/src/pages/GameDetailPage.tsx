@@ -45,6 +45,7 @@ export default function GameDetailPage() {
   });
 
   const accounts = accountsData?.accounts ?? [];
+  const hasSuccessfulAccountList = !!accountsData;
 
   useEffect(() => {
     document.title = game ? `${game.title} — PlaySyncer` : "بازی — PlaySyncer";
@@ -79,6 +80,12 @@ export default function GameDetailPage() {
   }
 
   if (!game) return <NotFoundPage />;
+
+  const accountCountDisplay = hasSuccessfulAccountList
+    ? accounts.length.toLocaleString("fa-IR")
+    : accountsLoading
+      ? game.accountCount.toLocaleString("fa-IR")
+      : "—";
 
   const coverUrl = game.coverUrl || FALLBACK_COVER;
   const isActive = game.status === "ACTIVE";
@@ -163,9 +170,7 @@ export default function GameDetailPage() {
               <div className="rounded-xl border border-border bg-muted/40 p-3">
                 <div className="text-[11px] text-muted-foreground">تعداد اکانت‌ها</div>
                 <div className="mt-1 text-xl font-bold tabular-nums">
-                  {accountsLoading
-                    ? game.accountCount.toLocaleString("fa-IR")
-                    : accounts.length.toLocaleString("fa-IR")}
+                  {accountCountDisplay}
                 </div>
               </div>
             </div>
@@ -206,7 +211,7 @@ export default function GameDetailPage() {
             </p>
             {accountsErrorObj && (
               <p className="mt-1 text-xs text-muted-foreground">
-                {formatApiError(accountsErrorObj, { resource: "account" })}
+                {formatApiError(accountsErrorObj, { resource: "game" })}
               </p>
             )}
             <button

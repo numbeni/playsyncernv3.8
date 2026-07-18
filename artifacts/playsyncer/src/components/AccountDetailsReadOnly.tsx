@@ -87,9 +87,6 @@ export function AccountDetailsReadOnly({
 
   if (!open || typeof document === "undefined") return null;
 
-  const anyLoading = accountLoading || capacitiesLoading;
-  const anyError = accountError || capacitiesError;
-
   const modal = (
     <div
       className="fixed inset-0 z-[300] overflow-y-auto animate-fade-in"
@@ -138,28 +135,21 @@ export function AccountDetailsReadOnly({
 
           {/* Body */}
           <div className="space-y-2 p-4 sm:p-5 overflow-y-auto max-h-[calc(100dvh-10rem)]">
-            {anyLoading && (
+            {accountLoading && (
               <div className="flex items-center justify-center gap-2 py-8 text-muted-foreground">
                 <Loader2 className="h-5 w-5 animate-spin" />
-                <span className="text-sm">در حال دریافت اطلاعات…</span>
+                <span className="text-sm">در حال دریافت اطلاعات اکانت…</span>
               </div>
             )}
 
-            {!anyLoading && anyError && (
+            {!accountLoading && accountError && (
               <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-center">
                 <AlertCircle className="mx-auto h-8 w-8 text-destructive" />
                 <p className="mt-3 text-sm font-medium text-destructive">
-                  {accountError
-                    ? formatApiError(accountErrorObj, { resource: "account" })
-                    : formatApiError(capacitiesErrorObj, {
-                        resource: "capacity",
-                      })}
+                  {formatApiError(accountErrorObj, { resource: "account" })}
                 </p>
                 <button
-                  onClick={() => {
-                    refetchAccount();
-                    refetchCapacities();
-                  }}
+                  onClick={() => refetchAccount()}
                   className="mt-4 inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-accent transition-colors"
                 >
                   <RefreshCw className="h-4 w-4" />
@@ -168,7 +158,7 @@ export function AccountDetailsReadOnly({
               </div>
             )}
 
-            {!anyLoading && !anyError && account && (
+            {!accountLoading && !accountError && account && (
               <>
                 <DetailRow
                   icon={Hash}
@@ -205,7 +195,7 @@ export function AccountDetailsReadOnly({
                   />
                 </div>
 
-                {/* Capacities — read-only */}
+                {/* Capacities — read-only, independent state */}
                 <div className="rounded-xl border border-border bg-card px-3 py-2.5">
                   <div className="flex items-start gap-3">
                     <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
@@ -215,11 +205,39 @@ export function AccountDetailsReadOnly({
                       <span className="block text-[10px] text-muted-foreground">
                         ظرفیت‌ها
                       </span>
-                      {capacitiesData?.capacities.length === 0 ? (
+
+                      {capacitiesLoading && (
+                        <div className="flex items-center justify-center gap-2 py-4 text-muted-foreground">
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <span className="text-xs">در حال دریافت ظرفیت‌ها…</span>
+                        </div>
+                      )}
+
+                      {!capacitiesLoading && capacitiesError && (
+                        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-center">
+                          <AlertCircle className="mx-auto h-4 w-4 text-destructive" />
+                          <p className="mt-1 text-xs text-destructive">
+                            {formatApiError(capacitiesErrorObj, {
+                              resource: "capacity",
+                            })}
+                          </p>
+                          <button
+                            onClick={() => refetchCapacities()}
+                            className="mt-2 inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2 py-1 text-xs hover:bg-accent"
+                          >
+                            <RefreshCw className="h-3 w-3" />
+                            تلاش مجدد
+                          </button>
+                        </div>
+                      )}
+
+                      {!capacitiesLoading && !capacitiesError && capacitiesData?.capacities.length === 0 && (
                         <span className="block text-xs text-muted-foreground">
                           —
                         </span>
-                      ) : (
+                      )}
+
+                      {!capacitiesLoading && !capacitiesError && (capacitiesData?.capacities.length ?? 0) > 0 && (
                         <ul className="mt-1 space-y-1">
                           {capacitiesData?.capacities.map((c) => (
                             <li

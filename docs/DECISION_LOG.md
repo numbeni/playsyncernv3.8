@@ -1026,7 +1026,71 @@ Command Center review and closure of PS-03D4-1.
 - Capacities remain read-only; finish, unfinish, assign, and customer controls are not activated.
 - Mock Account data is not the active runtime source; the Account list comes from the live API.
 - Frontend test infrastructure remains a mandatory prerequisite before any read-write Account or Capacity mutation UI is activated.
-- The active Game Detail page uses `accounts.length` as the live count after the list has loaded; the stale `game.accountCount` is only shown as a preliminary placeholder during loading.
+- The active Game Detail page uses `accounts.length` as the live count after the list has loaded; the stale `game.accountCount` is only shown as a preliminary placeholder during loading or while an error occurs before a successful response.
 - The Account detail modal closes automatically when the route `gameId` changes so that an Account from the previous Game cannot remain visible.
 - Account card action buttons are independent interactive controls; the accordion toggle is a real button, and inner copy/view buttons do not toggle the accordion.
+
+## 2026-07-18 — PS-03D4 Closure
+
+PS-03D4 — Read-only Account Frontend Integration is approved and closed.
+
+### Controlled corrections applied in PS-03D4-2
+
+- Separated Account detail and Capacity request states in `AccountDetailsReadOnly` so that Account metadata displays as soon as the Account request succeeds, a Capacity failure does not hide successfully loaded Account metadata, Account retry retries only the Account request, and Capacity retry retries only the Capacity request.
+- Corrected Account-list 404 formatting in `GameDetailPage` so a missing Game returns a safe Game-related message (`بازی مورد نظر یافت نشد.`) while Account detail and Capacity 404 messages remain account-related.
+- Prevented a false zero Account count by using `accounts.length` only after a successful list response and showing a neutral `—` while the request fails before any successful response exists.
+- Preserved explicit Capacity mapping (`Z2_PS5 → PS5`, `Z2_PS4 → PS4`, `Z3_SHARED_PS5_PS4 → مشترک PS5/PS4`) and completion wording (`تمام‌شده` / `تکمیل‌نشده`).
+
+### Verified behavior
+
+- Live Account list through `useListAccounts`.
+- Safe Account detail through `useGetAccount`.
+- Read-only Capacities through `useGetAccountCapacities`.
+- API ordering preserved.
+- Backend Account status authoritative; no frontend derivation.
+- Canonical Persian status labels with unknown fallback.
+- Account detail modal closes on `gameId` route change.
+- Independent Account-card action buttons, keyboard-accessible accordion, no nested buttons.
+- Loading, empty, error, retry, refresh, desktop, and mobile states.
+- Fail-closed mutation controls: no create/edit/delete/status/secret/customer/capacity writes in the active UI.
+- No sensitive data rendered, logged, or persisted: psnEmail, psnPassword, emailPassword, familyManagementEmail, backupCodes, ciphertext, hashes, keys, Customer IDs, phone numbers, raw SQL errors.
+- Temporary development-only PS-03D4 preview data was identified and removed.
+
+### Synthetic preview data cleanup
+
+- Deleted synthetic Game: `d3e46703-be74-47b1-82d5-060b25c39ea4` (title: `PS03D4 Frontend Test`).
+- Deleted synthetic Account: `3c6d0ffa-c487-4413-9f55-0ab3f003eb16` (display number: `PS03D4-001`, account code: `ACC-000100`).
+- Deleted 3 dependent Capacities.
+- 0 dependent Backup Code records and 0 dependent `capacity_customers` relations were present.
+- Unrelated records remain unchanged (e.g., Game `vvvv`).
+
+### Final validation
+
+- `pnpm run typecheck` — PASS (exit 0).
+- `pnpm --filter @workspace/api-spec run codegen` — PASS (exit 0).
+- `pnpm --filter @workspace/api-server run test` — PASS (77 tests).
+- `pnpm --filter @workspace/db run test` — PASS (16 tests).
+- `pnpm --filter @workspace/db run test:migrations` — PASS (38 tests).
+- `PORT=24351 BASE_PATH=/ pnpm --filter @workspace/playsyncer run build` — PASS (exit 0; one non-blocking sourcemap warning in `sonner.tsx`).
+- Browser console on the artifact-managed preview: clean of new errors.
+
+### Final evidence
+
+- `screenshots/ps03d4-final-list-desktop.jpg`
+- `screenshots/ps03d4-final-capacities-desktop.jpg`
+- `screenshots/ps03d4-final-details-desktop.jpg`
+- `screenshots/ps03d4-final-mobile.jpg`
+- `screenshots/ps03d4-final-empty-state.jpg`
+- `screenshots/ps03d4-final-error-retry.jpg`
+
+### Frontend test infrastructure gate
+
+- No frontend test framework was added in this stage.
+- Frontend test coverage remains mandatory before any Account or Capacity mutation UI is activated.
+
+### Stage boundary
+
+- PS-03D4 is closed.
+- Account mutations, Secret Reveal, Backup Code Reveal, and Customer Assignment writes remain disabled.
+- Next authorized stage is PS-03D5 — Account Mutation Planning and Security Gate, awaiting Command Center authorization.
 
